@@ -1,24 +1,26 @@
 import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
 
-// A short numeric PIN needs a limit shared across serverless instances.
+// Both password steps need limits shared across serverless instances.
 // The Blob contains only an anonymous global counter, never PINs or IP addresses.
-const path = 'stem-editor/shortcut-attempts-v1.json';
+const paths = { pin: 'stem-editor/shortcut-attempts-v1.json', password: 'stem-editor/password-attempts-v2.json' };
 const maxAttempts = 10;
 const windowMs = 15 * 60_000;
-let local = { until: 0, count: 0 };
+const local = {};
 
 function nextCounter(previous, now) {
   return previous?.until > now ? { until: previous.until, count: previous.count + 1 } : { until: now + windowMs, count: 1 };
 }
 
-export async function reserveShortcutAttempt() {
+export async function reserveShortcutAttempt(stage = 'pin') {
+  const path = paths[stage];
+  if (!path) throw new Error('Invalid authentication stage.');
   if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) {
-    local = nextCounter(local, Date.now());
-    return local.count <= maxAttempts;
+    local[stage] = nextCounter(local[stage], Date.now());
+    return local[stage].count <= maxAttempts;
   }
   for (let retry = 0; retry < 4; retry++) {
     const result = await get(path, { access: 'public', useCache: false });
-    if (result && result.statusCode !== 200) throw new Error('PIN limit storage unavailable.');
+    if (result && result.statusCode !== 200) throw new Error('Login limit storage unavailable.');
     const previous = result ? await new Response(result.stream).json() : null;
     const next = nextCounter(previous, Date.now());
     if (next.count > maxAttempts) return false;

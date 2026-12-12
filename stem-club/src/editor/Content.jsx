@@ -8,7 +8,11 @@ const endpoint = '/api/editor';
 const getJSON = async (url, options) => {
   const res = await fetch(url, { cache: 'no-store', ...options });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Content service unavailable.');
+  if (!res.ok) {
+    const error = new Error(data.error || 'Content service unavailable.');
+    error.status = res.status;
+    throw error;
+  }
   return data;
 };
 export const editorRequest = data => getJSON(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
@@ -41,6 +45,7 @@ export function ContentProvider({ children, editor = false }) {
   const [draft, setDraft] = useState(emptyContent);
   const [loaded, setLoaded] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const [pinVerified, setPinVerified] = useState(false);
   const [sessionChecked, setSessionChecked] = useState(!editor);
   const [loadError, setLoadError] = useState('');
   const [panel, setPanel] = useState(null);
@@ -62,6 +67,7 @@ export function ContentProvider({ children, editor = false }) {
     if (editor) {
       getJSON(endpoint + '?session=1').then(result => {
         setAuthenticated(result.authenticated);
+        setPinVerified(result.pinVerified === true);
         if (!result.configured) setMessage('Editor setup is incomplete on this host.');
       }).catch(() => setMessage('Editor service unavailable.')).finally(() => setSessionChecked(true));
     }
@@ -103,7 +109,7 @@ export function ContentProvider({ children, editor = false }) {
   };
   const value = { content, editing, editor, put, setPanel, loaded, authenticated };
   if (editor && (!sessionChecked || !authenticated || !loaded)) {
-    return <Login checked={sessionChecked} authenticated={authenticated} message={message || loadError} reload={reload} onLogin={() => { setAuthenticated(true); setMessage(''); if (!loaded) reload(); }} />;
+    return <Login checked={sessionChecked} authenticated={authenticated} pinVerified={pinVerified} onPinChange={setPinVerified} message={message || loadError} reload={reload} onLogin={() => { setAuthenticated(true); setPinVerified(false); setMessage(''); if (!loaded) reload(); }} />;
   }
   return <Context.Provider value={value}>
     {children}
@@ -129,13 +135,30 @@ export function ContentProvider({ children, editor = false }) {
   </Context.Provider>;
 }
 
-function Login({ checked, authenticated, message, reload, onLogin }) {
+function Login({ checked, authenticated, pinVerified, onPinChange, message, reload, onLogin }) {
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const login = async e => {
     e.preventDefault(); setBusy(true); setError('');
-    try { await editorRequest({ action: 'login', passcode }); setPasscode(''); onLogin(); }
+    try {
+      const result = await editorRequest({ action: pinVerified ? 'login' : 'verify_pin', passcode });
+      setPasscode('');
+      if (pinVerified) {
+        if (!result.authenticated) throw new Error('Editor sign-in was not completed.');
+        onLogin();
+      } else {
+        if (!result.pinVerified || result.authenticated) throw new Error('PIN verification is unavailable.');
+        onPinChange(true);
+      }
+    } catch (err) {
+      if (err.status === 428) { onPinChange(false); setPasscode(''); }
+      setError(err.message);
+    } finally { setBusy(false); }
+  };
+  const restart = async () => {
+    setBusy(true);
+    try { await editorRequest({ action: 'logout' }); onPinChange(false); setPasscode(''); setError(''); }
     catch (err) { setError(err.message); }
     finally { setBusy(false); }
   };
@@ -143,8 +166,14 @@ function Login({ checked, authenticated, message, reload, onLogin }) {
     <img src="/assets/stem-club-logo.png" alt="STEM Club" width="72" height="72" />
     <h1>STEM Club editors</h1><p>Private access for authorised club editors.</p>
     {!checked ? <p>Checking session…</p> : authenticated ? <><p>Loading published content…</p><button type="button" onClick={reload}>Retry</button></> : <>
-      <label>Secret passcode<input type="password" autoComplete="current-password" value={passcode} onChange={e => setPasscode(e.target.value)} required autoFocus /></label>
-      <button className="cms-primary" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <p><strong>Step {pinVerified ? '2' : '1'} of 2</strong> — {pinVerified ? 'Enter the secret editor password.' : 'Enter the four-digit private PIN.'}</p>
+      <label>{pinVerified ? 'Editor password' : 'Editor PIN'}
+        <input key={pinVerified ? 'password' : 'pin'} type="password" autoComplete={pinVerified ? 'current-password' : 'off'} inputMode={pinVerified ? 'text' : 'numeric'} pattern={pinVerified ? undefined : '[0-9]{4}'} maxLength={pinVerified ? 256 : 4} value={passcode} onChange={e => setPasscode(pinVerified ? e.target.value : e.target.value.replace(/[^0-9]/g, '').slice(0, 4))} required autoFocus />
+      </label>
+      <div className="cms-actions">
+        <button className="cms-primary" type="submit" disabled={busy}>{busy ? 'Verifying…' : pinVerified ? 'Sign in' : 'Continue'}</button>
+        {pinVerified && <button type="button" disabled={busy} onClick={restart}>Start over</button>}
+      </div>
     </>}
     {(error || message) && <p role="alert" className="cms-error">{error || message}</p>}
     <a href="/">Return to website</a>

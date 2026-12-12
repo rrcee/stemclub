@@ -19,8 +19,9 @@ If you are developing a production application, we recommend using TypeScript wi
 
 The public site shares its existing page components with a private editor at
 `/editors` (for example `https://stem.gps.ac.in/editors`). The editor is not
-linked in the public navigation. Sign in with the passcode configured by the
-club administrator. An authenticated, eight-hour HTTP-only session is required
+linked in the public navigation. Click the club logo in the black footer to
+open the editor in a new tab, then enter the private PIN followed by the
+editor passcode configured by the club administrator. An authenticated, eight-hour HTTP-only session is required
 for all publishing and upload requests.
 
 - Choose a page with **Go to page**. Click outlined text or an existing image
@@ -49,23 +50,24 @@ closed until both persistent storage and authentication are configured.
 **Vercel:** Deploy from the `stem-club` repository subdirectory using the Vite
 framework and normal build command. Connect a **public Vercel Blob** store to
 the project (production environment only); this supplies a server-side
-`BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID`. Add two server-only production
+`BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID`. Add three server-only production
 environment variables:
 
+- `EDITOR_SHORTCUT_PIN`: the private four-digit PIN (first step).
 - `EDITOR_PASSCODE`: the privately agreed club passcode (case-sensitive).
 - `EDITOR_SESSION_SECRET`: a separate random secret of at least 32
   characters, e.g. generated with
   `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 
-Redeploy after configuring these. Do not prefix either with `VITE_` or commit
-their values. Because the editor uses a shared passcode, choose a strong one
+Redeploy after configuring these. Do not prefix any with `VITE_` or commit
+their values. Because the editor uses shared secrets, choose strong credentials
 and apply an IP-based rate-limit rule at the production gateway to
 `POST /api/editor` (the API also throttles failed password attempts per
 running instance). Change the session secret whenever the editor passcode is
 rotated to revoke old sessions.
 
 **Other Node hosts:** run `npm ci && npm run build` in the `stem-club`
-directory, configure `EDITOR_PASSCODE`, `EDITOR_SESSION_SECRET`, and
+directory, configure `EDITOR_SHORTCUT_PIN`, `EDITOR_PASSCODE`, `EDITOR_SESSION_SECRET`, and
 `CMS_DATA_DIR` pointing to a writable **persistent** directory outside the
 public web root, then run `npm start`. Set `NODE_ENV=production` and put the
 server behind an HTTPS reverse proxy that preserves the original Host
@@ -73,7 +75,7 @@ header. Set `PORT` as required by the host. Do not use ephemeral disk on
 serverless services; use the Blob adapter there.
 
 **Local development:** copy `.env.example` to `.env.local`, fill in a
-development-only passcode, random session secret and a local `CMS_DATA_DIR`
+development-only PIN, passcode, random session secret and a local `CMS_DATA_DIR`
 (e.g. `.cms-data`), then run `npm run dev`. Local changes are stored on disk
 and do not affect production. Run `npm test` to verify the API and content
 schema. Use the live editor's `/editors` route to verify visual editing.
@@ -93,13 +95,18 @@ website never receives the storage credentials. Local development and
 self-hosted installations continue using their own configured storage.
 
 
-### Hidden Events shortcut
+### Private footer entrance and two-step login
 
-Right-click the navigation logo on the public Events page to open the private
-PIN prompt, then enter the server-configured `EDITOR_SHORTCUT_PIN`. This creates
-the same authenticated session and opens the Events page within the editor.
-The separate normal editor passcode remains valid at `/editors`. The shortcut
-uses a shared persistent attempt budget on Blob-enabled deployments to limit
-guessing; the direct editor login remains available if the shortcut is locked.
-Visitors also receive a large optional Return to Home link after 30 seconds
-on the public Events page.
+Click the circular STEM Club logo in the black footer of any public page.
+The corresponding editor page opens in a new tab, leaving the public page
+open. The club name beside the logo continues to link to Home. The former
+right-click navigation logo shortcut has been removed.
+
+The server verifies the PIN first and issues a five-minute signed challenge
+cookie, which cannot upload or publish content. The editor password is then
+required to exchange that challenge for a full eight-hour session. Direct
+visits to any editor URL require both steps too; old one-step sessions and
+the former shortcut API no longer grant access. Both steps have persistent
+attempt budgets on Blob-enabled deployments. Published content and uploaded
+photos are unaffected. Visitors still receive an optional Return to Home
+link after 30 seconds on the public Events page.

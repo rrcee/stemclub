@@ -1,9 +1,14 @@
-import { EditableText, EditableImage } from '../editor/Content';
+import { EditableText, EditableImage, useContent } from '../editor/Content';
 import React, { useState, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Atom, ArrowUpRight, Phone, Mail, MapPin } from 'lucide-react';
 
 export default function Footer() {
+  const { editor } = useContent();
+  const { pathname } = useLocation();
+  const editorPath = '/editors' + (pathname === '/' ? '' : pathname);
+  const logoStyle = { width: '44px', height: '44px', background: '#ffffff', borderRadius: '50%', border: '2px solid #000000', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: '2px' };
+  const clubLogo = <EditableImage slot="brand:club-logo" src="/assets/stem-club-logo.png" alt="STEM Club Logo" style={{ width: '90%', height: '90%', objectFit: 'contain' }} />;
   const year = new Date().getFullYear();
   const [easterEggActive, setEasterEggActive] = useState(false);
   const clickCountRef = useRef(0);
@@ -30,16 +35,16 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <Link
-              to="/"
-              className="nav-logo"
-              onClick={handleLogoClick}
-              style={{ marginBottom: '0.75rem', cursor: 'pointer' }}
-              aria-label="STEM Club Home"
-            >
-              <span className="nav-logo-icon" style={{ width: '44px', height: '44px', background: '#ffffff', borderRadius: '50%', border: '2px solid #000000', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: '2px' }}>
-                <EditableImage slot="brand:club-logo" src="/assets/stem-club-logo.png" alt="STEM Club Logo" style={{ width: '90%', height: '90%', objectFit: 'contain' }} />
-              </span>
+            <div className="nav-logo" style={{ marginBottom: '0.75rem' }}>
+              {editor
+                ? <Link to="/" className="nav-logo-icon" style={logoStyle} aria-label="STEM Club Home">{clubLogo}</Link>
+                : <a href={editorPath} target="_blank" rel="noopener noreferrer" className="nav-logo-icon" style={logoStyle} aria-label="STEM Club logo (opens in a new tab)">{clubLogo}</a>}
+              <Link
+                to="/"
+                onClick={handleLogoClick}
+                aria-label="STEM Club Home"
+                style={{ color: 'inherit', textDecoration: 'none' }}
+              >
               <span
                 onClick={(e) => {
                   if (easterEggActive) {
@@ -65,7 +70,8 @@ export default function Footer() {
               >
                 {easterEggActive ? 'built by rishi and joshua' : <EditableText slot="brand:name">STEM CLUB</EditableText>}
               </span>
-            </Link>
+              </Link>
+            </div>
             <p><EditableText slot="components/Footer:text-1">{"An innovation organization at Greets Public School exploring science, technology, engineering and mathematics through hands-on projects, experimentation and collaboration. Membership is selective and based on faculty teacher nomination."}</EditableText></p>
             <div style={{ marginTop: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.8125rem' }}>
               <span style={{ color: 'rgba(255, 255, 255, 0.8)', display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
