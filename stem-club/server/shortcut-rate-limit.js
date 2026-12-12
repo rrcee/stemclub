@@ -1,41 +1,42 @@
-import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
+import { list, put, BlobPreconditionFailedError } from '@vercel/blob';
 
-// Both password steps need limits shared across serverless instances.
-// The Blob contains only an anonymous global counter, never PINs or IP addresses.
-const paths = { pin: 'stem-editor/shortcut-attempts-v1.json', password: 'stem-editor/password-attempts-v2.json' };
+// Shared, bounded login attempts. Each attempt claims one immutable slot
+// in a 15-minute time window. Atomic create-only writes avoid any stale
+// CDN cache/ETag reads, and no PIN, password or client IP is stored.
 const maxAttempts = 10;
 const windowMs = 15 * 60_000;
 const local = {};
+const stages = new Set(['pin', 'password']);
 
-function nextCounter(previous, now) {
-  return previous?.until > now ? { until: previous.until, count: previous.count + 1 } : { until: now + windowMs, count: 1 };
-}
-
-export async function reserveShortcutAttempt(stage = 'pin') {
-  const path = paths[stage];
-  if (!path) throw new Error('Invalid authentication stage.');
-  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) {
-    local[stage] = nextCounter(local[stage], Date.now());
-    return local[stage].count <= maxAttempts;
-  }
-  for (let retry = 0; retry < 4; retry++) {
-    const result = await get(path, { access: 'public', useCache: false });
-    if (result && result.statusCode !== 200) throw new Error('Login limit storage unavailable.');
-    const previous = result ? await new Response(result.stream).json() : null;
-    const next = nextCounter(previous, Date.now());
-    if (next.count > maxAttempts) return false;
+export async function reserveBlobAttempt(stage, window, blob = { list, put }) {
+  const prefix = 'stem-editor/login-budget-v3/' + stage + '/' + window + '/';
+  const { blobs } = await blob.list({ prefix, limit: maxAttempts });
+  const occupied = new Set(blobs.map(item => item.pathname));
+  for (let slot = 0; slot < maxAttempts; slot++) {
+    const path = prefix + slot;
+    if (occupied.has(path)) continue;
     try {
-      await put(path, JSON.stringify(next), {
-        access: 'public', contentType: 'application/json', addRandomSuffix: false,
-        ...(result?.blob.etag ? { ifMatch: result.blob.etag } : { allowOverwrite: false }),
-        cacheControlMaxAge: 60
+      await blob.put(path, '1', {
+        access: 'public', contentType: 'text/plain', addRandomSuffix: false,
+        allowOverwrite: false, cacheControlMaxAge: 60, ttlDays: 1
       });
       return true;
     } catch (error) {
+      // List results can lag, but a create-only write is atomic.
       if (!(error instanceof BlobPreconditionFailedError) && !/already exists/i.test(error.message)) throw error;
-      await new Promise(resolve => setTimeout(resolve, 150 * (retry + 1)));
     }
   }
-  // Fail closed if competing requests have exhausted the atomic update retries.
   return false;
+}
+
+export async function reserveShortcutAttempt(stage = 'pin') {
+  if (!stages.has(stage)) throw new Error('Invalid authentication stage.');
+  const window = Math.floor(Date.now() / windowMs);
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) {
+    const previous = local[stage];
+    const count = previous?.window === window ? previous.count + 1 : 1;
+    local[stage] = { window, count };
+    return count <= maxAttempts;
+  }
+  return reserveBlobAttempt(stage, window);
 }

@@ -8,12 +8,30 @@ import { randomBytes, createHmac } from 'node:crypto';
 import handler from '../api/editor.js';
 import { defaults, emptyContent } from '../src/editor/collections.js';
 import { validateDraft } from '../server/validation.js';
+import { reserveBlobAttempt } from '../server/shortcut-rate-limit.js';
 
 test('collection schema preserves all original content and rejects unsafe image URLs', () => {
   assert.equal(validateDraft({ ...emptyContent(), collections: defaults }), true);
   assert.equal(validateDraft({ ...emptyContent(), images: { 'brand:club-logo': 'javascript:alert(1)' } }), false);
   assert.equal(validateDraft({ ...emptyContent(), collections: { projects: [{ id: 'bad', title: 'invalid' }] } }), false);
   assert.equal(validateDraft({ ...emptyContent(), collections: { recentEvents: [{ id: 'abc', title:'Test', category:'Workshop', date:'not a date', location:'Lab', description:'', photos:[] }] } }), false);
+});
+
+test('distributed login budget is atomic even with stale listing results', async () => {
+  const claimed = new Set();
+  const blob = {
+    list: async () => ({blobs: []}),
+    put: async (path, value, options) => {
+      assert.equal(options.allowOverwrite, false);
+      assert.equal(options.ttlDays, 1);
+      if (claimed.has(path)) throw new Error('Blob already exists');
+      claimed.add(path);
+    }
+  };
+  const results = await Promise.all(Array.from({length: 15}, () => reserveBlobAttempt('pin', 100, blob)));
+  assert.equal(results.filter(Boolean).length, 10);
+  assert.equal(await reserveBlobAttempt('password', 100, blob), true);
+  assert.equal(await reserveBlobAttempt('pin', 101, blob), true);
 });
 
 test('login, upload, publish, public read, concurrency and logout', async () => {
