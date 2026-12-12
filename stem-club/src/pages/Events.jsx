@@ -1,11 +1,21 @@
-import { MapPin, Calendar, Camera } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { createPortal } from 'react-dom';
+import { MapPin, Calendar, Camera, Home, ArrowRight } from 'lucide-react';
 import { useDocumentTitle } from '../hooks/useScrollReveal';
 import { EditableText, RecordEdit, useCollection, useContent } from '../editor/Content';
 
 export default function Events() {
   useDocumentTitle('Recent Events', 'News, photos and reports from recent Greets Public School STEM Club events.');
   const events = useCollection('recentEvents');
-  const { editing, setPanel } = useContent();
+  const { editing, editor, setPanel } = useContent();
+  const [showReturnHome, setShowReturnHome] = useState(false);
+  const { introFinished } = useOutletContext();
+  useEffect(() => {
+    if (editor || !introFinished) return;
+    const timer = setTimeout(() => setShowReturnHome(true), 30_000);
+    return () => clearTimeout(timer);
+  }, [editor, introFinished]);
   const sorted = [...events].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   return (
     <div style={{ paddingTop: 'calc(var(--nav-height) + 2rem)', paddingBottom: '5rem', minHeight: '100dvh', backgroundColor: '#2596be' }}>
@@ -46,6 +56,15 @@ export default function Events() {
           <p><EditableText slot="events:empty-description">Check back soon for the latest club updates.</EditableText></p>
         </div>}
       </div>
+      {!editor && showReturnHome && createPortal(
+        <div className="events-home-prompt">
+          <Link className="events-home-link" to="/">
+            <Home size={23} strokeWidth={2.4} />
+            <span>Return to Home</span>
+            <ArrowRight size={23} strokeWidth={2.4} />
+          </Link>
+        </div>, document.body
+      )}
     </div>
   );
 }

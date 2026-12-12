@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
 import { readContent, publishContent, uploadImage, getLocalPhoto, storageReady, Conflict } from '../server/storage.js';
 import { validateDraft } from '../server/validation.js';
+import { reserveShortcutAttempt } from '../server/shortcut-rate-limit.js';
 import proxyEditor from '../server/editor-proxy.js';
 
 const cookie = 'stem_editor';
@@ -71,17 +72,24 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed.' });
     if (!originAllowed(req) || !req.headers['content-type']?.startsWith('application/json')) return send(res, 403, { error: 'Request must originate from this website.' });
     const data = await bodyOf(req);
-    if (data.action === 'login') {
+    if (data.action === 'login' || data.action === 'login_shortcut') {
+      const shortcut = data.action === 'login_shortcut';
       if (!configured()) return send(res, 503, { error: 'Editor storage or secrets are not configured on this host.' });
+      if (shortcut) {
+        if (!process.env.EDITOR_SHORTCUT_PIN) return send(res, 503, { error: 'The hidden shortcut is not configured.' });
+        if (!(await reserveShortcutAttempt())) return send(res, 429, { error: 'Too many shortcut attempts. Try again in 15 minutes or use the direct editor login.' });
+      }
+      const expected = shortcut ? process.env.EDITOR_SHORTCUT_PIN : process.env.EDITOR_PASSCODE;
       const now = Date.now(), ip = String(req.headers['x-vercel-forwarded-for'] || req.socket?.remoteAddress || 'unknown').slice(0, 100);
       for (const [key, value] of attempts) if (value.until <= now) attempts.delete(key);
-      const limit = attempts.get(ip) || { count: 0, until: now + 15 * 60_000 };
+      const limitKey = (shortcut ? 'shortcut:' : 'direct:') + ip;
+      const limit = attempts.get(limitKey) || { count: 0, until: now + 15 * 60_000 };
       if (limit.count >= 5) return send(res, 429, { error: 'Too many attempts. Try again in 15 minutes.' });
-      if (typeof data.passcode !== 'string' || !safeEqual(data.passcode, process.env.EDITOR_PASSCODE)) {
-        attempts.set(ip, { ...limit, count: limit.count + 1 });
-        return send(res, 401, { error: 'Incorrect passcode.' });
+      if (typeof data.passcode !== 'string' || !safeEqual(data.passcode, expected)) {
+        attempts.set(limitKey, { ...limit, count: limit.count + 1 });
+        return send(res, 401, { error: shortcut ? 'Incorrect PIN.' : 'Incorrect passcode.' });
       }
-      attempts.delete(ip);
+      attempts.delete(limitKey);
       const value = (now + duration * 1000) + '.' + randomBytes(24).toString('base64url');
       setCookie(res, value + '.' + signature(value), duration);
       return send(res, 200, { authenticated: true });

@@ -9,7 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, __dirname, '');
-  for (const key of ['EDITOR_PASSCODE', 'EDITOR_SESSION_SECRET', 'CMS_DATA_DIR', 'BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID']) {
+  for (const key of ['EDITOR_PASSCODE', 'EDITOR_SHORTCUT_PIN', 'EDITOR_SESSION_SECRET', 'CMS_DATA_DIR', 'BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID']) {
     if (env[key] && !process.env[key]) process.env[key] = env[key];
   }
   return {

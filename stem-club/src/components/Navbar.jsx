@@ -1,4 +1,4 @@
-import { EditableText, EditableImage } from '../editor/Content';
+import { EditableText, EditableImage, useContent, editorRequest } from '../editor/Content';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
@@ -19,6 +19,15 @@ export default function Navbar() {
   const clickCountRef = useRef(0);
   const clickTimerRef = useRef(null);
   const location = useLocation();
+  const { editor } = useContent();
+  const [shortcutOpen, setShortcutOpen] = useState(false);
+  const handleLogoContextMenu = (e) => {
+    if (editor || location.pathname !== '/events') return;
+    e.preventDefault();
+    e.stopPropagation();
+    setMobileOpen(false);
+    setShortcutOpen(true);
+  };
 
   const handleLogoClick = (e) => {
     clickCountRef.current += 1;
@@ -70,6 +79,7 @@ export default function Navbar() {
             to="/"
             className="nav-logo"
             onClick={handleLogoClick}
+            onContextMenu={handleLogoContextMenu}
             aria-label="STEM Club Home"
             style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', cursor: 'pointer' }}
           >
@@ -160,6 +170,7 @@ export default function Navbar() {
           <div
             style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', cursor: 'pointer' }}
             onClick={handleLogoClick}
+            onContextMenu={handleLogoContextMenu}
           >
             <span style={{ width: '50px', height: '50px', background: '#ffffff', borderRadius: '50%', border: '2.5px solid #000000', padding: '2px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <div style={{ width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -213,6 +224,44 @@ export default function Navbar() {
         ))}
         <Link to="/join" className="btn btn-primary" onClick={() => setMobileOpen(false)}><EditableText slot="components/Navbar:text-2">{"Selection Process"}</EditableText></Link>
       </div>
+      {shortcutOpen && <ShortcutLogin onClose={() => setShortcutOpen(false)} />}
     </>
   );
+}
+
+// No PIN or editor link is rendered in the public navigation.
+function ShortcutLogin({ onClose }) {
+  const ref = useRef(null);
+  const [pin, setPin] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const dialog = ref.current; dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  const login = async (event) => {
+    event.preventDefault();
+    setBusy(true); setError('');
+    try {
+      await editorRequest({ action: 'login_shortcut', passcode: pin });
+      setPin('');
+      window.location.assign('/editors/events');
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  };
+  return <dialog ref={ref} className="cms-window cms-modal" aria-labelledby="shortcut-title" onCancel={onClose}>
+    <div className="cms-modal-header">
+      <strong id="shortcut-title">Private editor access</strong>
+      <button type="button" aria-label="Close editor access" onClick={onClose}>×</button>
+    </div>
+    <form onSubmit={login}>
+      <p>Enter the private editor PIN to continue.</p>
+      <label>Editor PIN<input aria-label="Editor PIN" type="password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} required autoFocus autoComplete="off" value={pin} onChange={e => setPin(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))} /></label>
+      {error && <p role="alert" className="cms-error">{error}</p>}
+      <div className="cms-actions">
+        <button type="button" onClick={onClose}>Cancel</button>
+        <button type="submit" className="cms-primary" disabled={busy}>{busy ? 'Opening…' : 'Open editor'}</button>
+      </div>
+    </form>
+  </dialog>;
 }

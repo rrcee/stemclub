@@ -91,3 +91,15 @@ holds the passcode, session secret, and persistent public image/content Blob
 store. Browser sessions remain scoped to the original website; the original
 website never receives the storage credentials. Local development and
 self-hosted installations continue using their own configured storage.
+
+
+### Hidden Events shortcut
+
+Right-click the navigation logo on the public Events page to open the private
+PIN prompt, then enter the server-configured `EDITOR_SHORTCUT_PIN`. This creates
+the same authenticated session and opens the Events page within the editor.
+The separate normal editor passcode remains valid at `/editors`. The shortcut
+uses a shared persistent attempt budget on Blob-enabled deployments to limit
+guessing; the direct editor login remains available if the shortcut is locked.
+Visitors also receive a large optional Return to Home link after 30 seconds
+on the public Events page.

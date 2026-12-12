@@ -19,6 +19,7 @@ test('collection schema preserves all original content and rejects unsafe image 
 test('login, upload, publish, public read, concurrency and logout', async () => {
   process.env.CMS_DATA_DIR = await mkdtemp(join(tmpdir(), 'stem-editor-test-'));
   process.env.EDITOR_PASSCODE = 'test-only-passcode';
+  process.env.EDITOR_SHORTCUT_PIN = '1234';
   process.env.EDITOR_SESSION_SECRET = randomBytes(32).toString('hex');
   delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_STORE_ID;
   const server = createServer(handler);
@@ -31,6 +32,10 @@ test('login, upload, publish, public read, concurrency and logout', async () => 
     assert.equal((await (await fetch(url + '?session=1')).json()).authenticated, false);
     assert.equal((await post({ action:'login', passcode:'incorrect' }, false)).status, 401);
     assert.equal((await post({ action:'login', passcode:process.env.EDITOR_PASSCODE }, false, 'https://other.example')).status, 403);
+    assert.equal((await post({ action:'login_shortcut', passcode:'9876' }, false)).status, 401);
+    const shortcut = await post({ action:'login_shortcut', passcode:process.env.EDITOR_SHORTCUT_PIN }, false);
+    assert.equal(shortcut.status, 200);
+    assert.equal((await (await fetch(url+'?session=1', { headers:{Cookie:shortcut.headers.get('set-cookie').split(';')[0]} })).json()).authenticated, true);
     const login = await post({ action:'login', passcode:process.env.EDITOR_PASSCODE }, false);
     assert.equal(login.status, 200);
     const setCookie = login.headers.get('set-cookie');

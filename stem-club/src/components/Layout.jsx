@@ -1,6 +1,6 @@
 import { useContent } from '../editor/Content';
 import { Outlet, useLocation } from 'react-router-dom';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import gsap from 'gsap';
 import Navbar from './Navbar';
 import Footer from './Footer';
@@ -15,6 +15,8 @@ export default function Layout() {
   const location = useLocation();
   const pageRef = useRef(null);
   const [isGameOpen, setIsGameOpen] = useState(false);
+  const [introFinished, setIntroFinished] = useState(editor);
+  const finishIntro = useCallback(() => setIntroFinished(true), []);
   const keySequenceRef = useRef('');
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export default function Layout() {
 
   return (
     <>
-      {!editor && <SplashScreen />}
+      {!editor && <SplashScreen onFinish={finishIntro} />}
       <ScrollProgress />
       <a href="#main-content" className="skip-link">
         Skip to main content
@@ -71,7 +73,7 @@ export default function Layout() {
       <Navbar />
       <main id="main-content" style={{ minHeight: '100dvh' }}>
         <div ref={pageRef} key={location.pathname}>
-          <Outlet />
+          <Outlet context={{ introFinished }} />
         </div>
       </main>
       <FloatingContact />
