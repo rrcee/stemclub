@@ -1,3 +1,4 @@
+import { EditableText } from '../editor/Content';
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck } from 'lucide-react';
 
@@ -44,9 +45,7 @@ export default function CookieBanner() {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
         <ShieldCheck size={16} color="#ffffff" />
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 600, color: '#ffffff', whiteSpace: 'nowrap' }}>
-          No tracking cookies used
-        </span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 600, color: '#ffffff', whiteSpace: 'nowrap' }}><EditableText slot="components/CookieBanner:text-1">{"No tracking cookies used"}</EditableText></span>
       </div>
 
       <button
@@ -64,9 +63,7 @@ export default function CookieBanner() {
           cursor: 'pointer',
           flexShrink: 0
         }}
-      >
-        OK
-      </button>
+      ><EditableText slot="components/CookieBanner:text-2">{"OK"}</EditableText></button>
     </aside>
   );
 }

@@ -1,6 +1,8 @@
+import { useContent } from '../editor/Content';
 import React from 'react';
 
-export default function ProjectVisual({ projectId, title, category, color = '#2596be', isHero = false, style = {} }) {
+export default function ProjectVisual({ projectId, title, category, image, color = '#2596be', isHero = false, style = {} }) {
+  const { editing, setPanel } = useContent();
   const renderVisual = () => {
     switch (projectId) {
       case 'line-following-robot':
@@ -256,7 +258,8 @@ export default function ProjectVisual({ projectId, title, category, color = '#25
         ...style
       }}
     >
-      {renderVisual()}
+      {image ? <img src={image} alt={title} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : renderVisual()}
+      {editing && <button className="cms-photo-button" onClick={e => { e.preventDefault(); e.stopPropagation(); setPanel({kind:"collection",name:"projects",id:projectId}); }}>{image ? "Replace project photo" : "Add project photo"}</button>}
     </div>
   );
 }

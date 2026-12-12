@@ -2,7 +2,9 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
+import { ContentProvider } from './editor/Content';
 
+const Events = lazy(() => import('./pages/Events'));
 const About = lazy(() => import('./pages/About'));
 const Projects = lazy(() => import('./pages/Projects'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
@@ -34,8 +36,10 @@ function PageLoader() {
 }
 
 export default function App() {
+  const editor = /^\/editors(?:\/|$)/.test(window.location.pathname);
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={editor ? '/editors' : undefined}>
+      <ContentProvider editor={editor}>
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Layout />}>
@@ -44,6 +48,7 @@ export default function App() {
             <Route path="magazine" element={<Magazine />} />
             <Route path="projects" element={<Projects />} />
             <Route path="projects/:id" element={<ProjectDetail />} />
+            <Route path="events" element={<Events />} />
             <Route path="achievements" element={<Achievements />} />
             <Route path="gallery" element={<Navigate to="/projects" replace />} />
             <Route path="join" element={<JoinUs />} />
@@ -52,6 +57,7 @@ export default function App() {
           </Route>
         </Routes>
       </Suspense>
+      </ContentProvider>
     </BrowserRouter>
   );
 }

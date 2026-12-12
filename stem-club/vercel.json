@@ -1,0 +1,9 @@
+{
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/((?!api/|assets/|favicon.svg|robots.txt|sitemap.xml|icons.svg).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/editors/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] }
+  ]
+}

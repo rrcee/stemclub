@@ -1,5 +1,6 @@
+import { EditableText, useCollection, RecordEdit } from '../editor/Content';
 import React, { useState } from 'react';
-import { achievements, achievementCategories } from '../data/achievements';
+import { achievementCategories } from '../data/achievements';
 import { useDocumentTitle } from '../hooks/useScrollReveal';
 import { Rocket, Bot, Presentation, Code2, Users, Wifi, Brain, Zap } from 'lucide-react';
 
@@ -15,6 +16,8 @@ const iconMap = {
 };
 
 export default function Achievements() {
+  const achievements = useCollection("achievements");
+  const categories = [...new Set([...achievementCategories, ...achievements.map(a => a.category)])];
   useDocumentTitle('Achievements');
   const [activeCategory, setActiveCategory] = useState('All');
 
@@ -26,19 +29,15 @@ export default function Achievements() {
     <div style={{ paddingTop: 'calc(var(--nav-height) + 2rem)', paddingBottom: '5rem', minHeight: '100dvh' }}>
       <header className="page-header grid-pattern" style={{ textAlign: 'center', padding: '3rem 1rem 4rem' }}>
         <div className="container reveal">
-          <span className="section-label">Milestone Archive</span>
-          <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', marginBottom: '1rem' }}>
-            Club Achievements
-          </h1>
-          <p className="section-subtitle" style={{ maxWidth: '650px', margin: '0 auto' }}>
-            Documenting our journey, hands-on milestones, exhibitions, and technical accomplishments.
-          </p>
+          <span className="section-label"><EditableText slot="pages/Achievements:text-1">{"Milestone Archive"}</EditableText></span>
+          <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', marginBottom: '1rem' }}><EditableText slot="pages/Achievements:text-2">{"Club Achievements"}</EditableText></h1>
+          <p className="section-subtitle" style={{ maxWidth: '650px', margin: '0 auto' }}><EditableText slot="pages/Achievements:text-3">{"Documenting our journey, hands-on milestones, exhibitions, and technical accomplishments."}</EditableText></p>
         </div>
       </header>
 
       <section className="container" style={{ padding: '0 1.5rem' }}>
         <div className="reveal" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.625rem', justifyContent: 'center', marginBottom: '3.5rem' }}>
-          {achievementCategories?.map((category) => {
+          {categories.map((category) => {
             const isActive = activeCategory === category;
             return (
               <button
@@ -93,13 +92,13 @@ export default function Achievements() {
                   
                   <div className="card" style={{ flexGrow: 1, backgroundColor: '#ffffff' }}>
                     <div className="card-body">
+                      {achievement.image && <img src={achievement.image} alt={achievement.title} loading="lazy" style={{ width: "100%", maxHeight: "350px", objectFit: "cover", borderRadius: "12px", marginBottom: "1rem" }} />}
+                      <RecordEdit name="achievements" id={achievement.id} />
                       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', gap: '1rem' }}>
                         <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', fontWeight: 700, color: '#000000', margin: 0 }}>
                           {achievement.title}
                         </h3>
-                        <span className="tag" style={{ backgroundColor: '#000000', color: '#ffffff', border: '1px solid #000000' }}>
-                          Verified Milestone
-                        </span>
+                        <span className="tag" style={{ backgroundColor: '#000000', color: '#ffffff', border: '1px solid #000000' }}><EditableText slot="pages/Achievements:text-4">{"Verified Milestone"}</EditableText></span>
                       </div>
                       
                       <p style={{ color: '#334155', lineHeight: 1.6, marginBottom: '1.25rem' }}>
@@ -118,8 +117,8 @@ export default function Achievements() {
         ) : (
           <div className="empty-state" style={{ padding: '4rem 0', textAlign: 'center', color: '#ffffff' }}>
             <Zap size={48} strokeWidth={1.5} style={{ color: '#ffffff', marginBottom: '1rem' }} />
-            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', color: '#ffffff', marginBottom: '0.5rem', margin: '0 0 0.5rem 0' }}>No Achievements Found</h3>
-            <p style={{ color: 'rgba(255, 255, 255, 0.9)' }}>We could not find any achievements for this category.</p>
+            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', color: '#ffffff', marginBottom: '0.5rem', margin: '0 0 0.5rem 0' }}><EditableText slot="pages/Achievements:text-5">{"No Achievements Found"}</EditableText></h3>
+            <p style={{ color: 'rgba(255, 255, 255, 0.9)' }}><EditableText slot="pages/Achievements:text-6">{"We could not find any achievements for this category."}</EditableText></p>
           </div>
         )}
       </section>

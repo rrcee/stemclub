@@ -1,3 +1,4 @@
+import { EditableText, EditableImage } from '../editor/Content';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import gsap from 'gsap';
 import { ShieldCheck, Sparkles } from 'lucide-react';
@@ -244,7 +245,7 @@ export default function SplashScreen({ onFinish }) {
                 zIndex: 2
               }}
             >
-              <img
+              <EditableImage slot="brand:school-logo"
                 src="/assets/school-logo.png"
                 alt="Greets Public School Official Logo"
                 style={{
@@ -285,9 +286,7 @@ export default function SplashScreen({ onFinish }) {
                 letterSpacing: '0.04em',
                 textShadow: '0 4px 16px rgba(0, 0, 0, 0.25)'
               }}
-            >
-              GREETS PUBLIC SCHOOL
-            </h2>
+            ><EditableText slot="brand:school-name">{"GREETS PUBLIC SCHOOL"}</EditableText></h2>
             <p
               style={{
                 fontFamily: 'var(--font-mono)',
@@ -296,9 +295,7 @@ export default function SplashScreen({ onFinish }) {
                 margin: 0,
                 letterSpacing: '0.06em'
               }}
-            >
-              A Project of Bethel Foundation • CBSE Affiliated
-            </p>
+            ><EditableText slot="components/SplashScreen:text-2">{"A Project of Bethel Foundation • CBSE Affiliated"}</EditableText></p>
           </div>
 
           <div
@@ -321,8 +318,7 @@ export default function SplashScreen({ onFinish }) {
               boxShadow: '0 4px 14px rgba(0, 0, 0, 0.15)'
             }}
           >
-            <ShieldCheck size={14} /> Foundation of Innovation
-          </div>
+            <ShieldCheck size={14} /><EditableText slot="components/SplashScreen:text-3">{" Foundation of Innovation"}</EditableText></div>
         </div>
 
         {/* HYPERFRAME 02: STEM Club Mascot Logo (Pure White Background) */}
@@ -381,7 +377,7 @@ export default function SplashScreen({ onFinish }) {
                 zIndex: 2
               }}
             >
-              <img
+              <EditableImage slot="brand:club-logo"
                 src="/assets/stem-club-logo.png"
                 alt="GPS STEM Club Mascot Bird"
                 style={{
@@ -418,9 +414,7 @@ export default function SplashScreen({ onFinish }) {
                 textTransform: 'uppercase',
                 marginBottom: '0.35rem'
               }}
-            >
-              GREETS PUBLIC SCHOOL
-            </div>
+            ><EditableText slot="brand:school-name">{"GREETS PUBLIC SCHOOL"}</EditableText></div>
 
             <h1
               style={{
@@ -433,9 +427,7 @@ export default function SplashScreen({ onFinish }) {
                 margin: 0,
                 textShadow: '0 4px 16px rgba(0, 0, 0, 0.25)'
               }}
-            >
-              STEM CLUB
-            </h1>
+            ><EditableText slot="brand:name">{"STEM CLUB"}</EditableText></h1>
           </div>
 
           <div
@@ -458,8 +450,7 @@ export default function SplashScreen({ onFinish }) {
               boxShadow: '0 4px 14px rgba(0, 0, 0, 0.15)'
             }}
           >
-            <Sparkles size={14} /> Innovation Labs • Kochi
-          </div>
+            <Sparkles size={14} /><EditableText slot="components/SplashScreen:text-6">{" Innovation Labs • Kochi"}</EditableText></div>
         </div>
       </div>
 
@@ -515,9 +506,7 @@ export default function SplashScreen({ onFinish }) {
             backdropFilter: 'blur(8px)'
           }}
           aria-label="Skip introduction video"
-        >
-          SKIP INTRO
-        </button>
+        ><EditableText slot="components/SplashScreen:text-7">{"SKIP INTRO"}</EditableText></button>
       </div>
     </div>
   );

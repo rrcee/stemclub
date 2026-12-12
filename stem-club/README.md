@@ -14,3 +14,70 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the Oxlint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+
+## Site content editor
+
+The public site shares its existing page components with a private editor at
+`/editors` (for example `https://stem.gps.ac.in/editors`). The editor is not
+linked in the public navigation. Sign in with the passcode configured by the
+club administrator. An authenticated, eight-hour HTTP-only session is required
+for all publishing and upload requests.
+
+- Choose a page with **Go to page**. Click outlined text or an existing image
+  to change it. Empty text and original-image restoration are supported.
+- Use **Manage content** to add, change or remove projects, milestones, STEM
+  areas and recent events. Events support up to twelve uploaded photos.
+- Project illustrations and the three development/testing graphics retain
+  their original slots and can be replaced with photos.
+- The original site components, colours, type, navigation, card styling and
+  animations are reused. **Preview** hides editing highlights.
+- Changes are drafts in the editor until **Publish changes**. A visitor
+  receives the published version from the server, including after refresh or
+  from another device. **Discard** drops local unpublished changes; **Reload**
+  fetches the newest version (including another editor's changes).
+- Only edit content you have permission to publish, particularly photos of
+  students. Uploads are compressed to JPEG and publicly viewable; removed
+  images stop appearing on the website but are not automatically deleted from
+  storage. Storage credentials and passcode are never sent to browsers.
+
+### Production setup
+
+The website is no longer a purely static app if editing is needed. Its default
+content remains available if the content API is not configured. Editing fails
+closed until both persistent storage and authentication are configured.
+
+**Vercel:** Deploy from the `stem-club` repository subdirectory using the Vite
+framework and normal build command. Connect a **public Vercel Blob** store to
+the project (production environment only); this supplies a server-side
+`BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID`. Add two server-only production
+environment variables:
+
+- `EDITOR_PASSCODE`: the privately agreed club passcode (case-sensitive).
+- `EDITOR_SESSION_SECRET`: a separate random secret of at least 32
+  characters, e.g. generated with
+  `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+
+Redeploy after configuring these. Do not prefix either with `VITE_` or commit
+their values. Because the editor uses a shared passcode, choose a strong one
+and apply an IP-based rate-limit rule at the production gateway to
+`POST /api/editor` (the API also throttles failed password attempts per
+running instance). Change the session secret whenever the editor passcode is
+rotated to revoke old sessions.
+
+**Other Node hosts:** run `npm ci && npm run build` in the `stem-club`
+directory, configure `EDITOR_PASSCODE`, `EDITOR_SESSION_SECRET`, and
+`CMS_DATA_DIR` pointing to a writable **persistent** directory outside the
+public web root, then run `npm start`. Set `NODE_ENV=production` and put the
+server behind an HTTPS reverse proxy that preserves the original Host
+header. Set `PORT` as required by the host. Do not use ephemeral disk on
+serverless services; use the Blob adapter there.
+
+**Local development:** copy `.env.example` to `.env.local`, fill in a
+development-only passcode, random session secret and a local `CMS_DATA_DIR`
+(e.g. `.cms-data`), then run `npm run dev`. Local changes are stored on disk
+and do not affect production. Run `npm test` to verify the API and content
+schema. Use the live editor's `/editors` route to verify visual editing.
+
+The existing PDF magazine and video, animation artwork, routing, and actual
+website design remain managed in source; visible editor content is editable
+without changing these implementation files.

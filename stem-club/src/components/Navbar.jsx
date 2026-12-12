@@ -1,3 +1,4 @@
+import { EditableText, EditableImage } from '../editor/Content';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
@@ -8,6 +9,7 @@ const navItems = [
   { path: '/projects', label: 'Projects' },
   { path: '/magazine', label: 'Magazine' },
   { path: '/achievements', label: 'Achievements' },
+  { path: '/events', label: 'Events' },
 ];
 
 export default function Navbar() {
@@ -86,7 +88,7 @@ export default function Navbar() {
               flexShrink: 0
             }}>
               <div style={{ width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <img src="/assets/stem-club-logo.png" alt="STEM Club Logo" style={{ width: '92%', height: '92%', objectFit: 'contain' }} />
+                <EditableImage slot="brand:club-logo" src="/assets/stem-club-logo.png" alt="STEM Club Logo" style={{ width: '92%', height: '92%', objectFit: 'contain' }} />
               </div>
             </span>
             <span
@@ -113,7 +115,7 @@ export default function Navbar() {
               }}
               title={easterEggActive ? 'Click to play secret mini-game!' : undefined}
             >
-              {easterEggActive ? 'built by rishi and joshua' : 'STEM CLUB'}
+              {easterEggActive ? 'built by rishi and joshua' : <EditableText slot="brand:name">STEM CLUB</EditableText>}
             </span>
           </Link>
 
@@ -125,16 +127,14 @@ export default function Navbar() {
                   role="menuitem"
                   className={location.pathname === item.path ? 'active' : ''}
                 >
-                  {item.label}
+                  <EditableText slot={`nav:${item.path.replace(/\//g, "-")}`}>{item.label}</EditableText>
                 </Link>
               </li>
             ))}
           </ul>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <Link to="/join" className="btn btn-primary nav-cta" style={{ padding: '0.5rem 1.25rem', fontSize: '0.75rem', borderRadius: '999px' }}>
-              Selection
-            </Link>
+            <Link to="/join" className="btn btn-primary nav-cta" style={{ padding: '0.5rem 1.25rem', fontSize: '0.75rem', borderRadius: '999px' }}><EditableText slot="components/Navbar:text-1">{"Selection"}</EditableText></Link>
 
             <button
               className="mobile-menu-btn"
@@ -163,7 +163,7 @@ export default function Navbar() {
           >
             <span style={{ width: '50px', height: '50px', background: '#ffffff', borderRadius: '50%', border: '2.5px solid #000000', padding: '2px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <div style={{ width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <img src="/assets/stem-club-logo.png" alt="STEM Club Logo" style={{ width: '92%', height: '92%', objectFit: 'contain' }} />
+                <EditableImage slot="brand:club-logo" src="/assets/stem-club-logo.png" alt="STEM Club Logo" style={{ width: '92%', height: '92%', objectFit: 'contain' }} />
               </div>
             </span>
             <span
@@ -189,7 +189,7 @@ export default function Navbar() {
               }}
               title={easterEggActive ? 'Tap to play secret mini-game!' : undefined}
             >
-              {easterEggActive ? 'built by rishi and joshua' : 'STEM CLUB'}
+              {easterEggActive ? 'built by rishi and joshua' : <EditableText slot="brand:name">STEM CLUB</EditableText>}
             </span>
           </div>
           <button
@@ -208,12 +208,10 @@ export default function Navbar() {
             className={location.pathname === item.path ? 'active' : ''}
             onClick={() => setMobileOpen(false)}
           >
-            {item.label}
+            <EditableText slot={`nav:${item.path.replace(/\//g, "-")}`}>{item.label}</EditableText>
           </Link>
         ))}
-        <Link to="/join" className="btn btn-primary" onClick={() => setMobileOpen(false)}>
-          Selection Process
-        </Link>
+        <Link to="/join" className="btn btn-primary" onClick={() => setMobileOpen(false)}><EditableText slot="components/Navbar:text-2">{"Selection Process"}</EditableText></Link>
       </div>
     </>
   );

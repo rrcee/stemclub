@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Private editor settings and local CMS storage
+.env
+.env.*
+!.env.example
+.cms-data/

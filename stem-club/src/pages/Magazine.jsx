@@ -1,3 +1,4 @@
+import { EditableText } from '../editor/Content';
 import { useState } from 'react';
 import { useDocumentTitle } from '../hooks/useScrollReveal';
 
@@ -26,12 +27,8 @@ export default function Magazine() {
   return (
     <div className="container" style={{ padding: '2rem 1rem 3rem' }}>
       <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-        <h1 style={{ textAlign: 'center', marginBottom: '0.5rem', color: '#ffffff' }}>
-          School Magazine
-        </h1>
-        <p style={{ textAlign: 'center', marginBottom: '1.5rem', color: 'rgba(255, 255, 255, 0.7)' }}>
-          Choose how you want to explore — read the PDF or watch the video, right here on this page.
-        </p>
+        <h1 style={{ textAlign: 'center', marginBottom: '0.5rem', color: '#ffffff' }}><EditableText slot="pages/Magazine:text-1">{"School Magazine"}</EditableText></h1>
+        <p style={{ textAlign: 'center', marginBottom: '1.5rem', color: 'rgba(255, 255, 255, 0.7)' }}><EditableText slot="pages/Magazine:text-2">{"Choose how you want to explore — read the PDF or watch the video, right here on this page."}</EditableText></p>
 
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
           <button
@@ -39,17 +36,13 @@ export default function Magazine() {
             style={tabStyle(activeView === 'pdf')}
             onClick={() => setActiveView('pdf')}
             aria-pressed={activeView === 'pdf'}
-          >
-            Read PDF
-          </button>
+          ><EditableText slot="pages/Magazine:text-3">{"Read PDF"}</EditableText></button>
           <button
             type="button"
             style={tabStyle(activeView === 'video')}
             onClick={() => setActiveView('video')}
             aria-pressed={activeView === 'video'}
-          >
-            Watch Video
-          </button>
+          ><EditableText slot="pages/Magazine:text-4">{"Watch Video"}</EditableText></button>
         </div>
 
         {activeView === 'pdf' ? (
@@ -67,13 +60,9 @@ export default function Magazine() {
               }}
             />
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap', marginTop: '1rem' }}>
-              <a href={PDF_SRC} target="_blank" rel="noreferrer" style={{ color: '#fff', fontSize: '0.875rem' }}>
-                Open in new tab
-              </a>
-              <span style={{ color: 'rgba(255,255,255,0.4)' }}>·</span>
-              <a href={PDF_SRC} download style={{ color: '#fff', fontSize: '0.875rem' }}>
-                Download PDF
-              </a>
+              <a href={PDF_SRC} target="_blank" rel="noreferrer" style={{ color: '#fff', fontSize: '0.875rem' }}><EditableText slot="pages/Magazine:text-5">{"Open in new tab"}</EditableText></a>
+              <span style={{ color: 'rgba(255,255,255,0.4)' }}><EditableText slot="pages/Magazine:text-6">{"·"}</EditableText></span>
+              <a href={PDF_SRC} download style={{ color: '#fff', fontSize: '0.875rem' }}><EditableText slot="pages/Magazine:text-7">{"Download PDF"}</EditableText></a>
             </div>
           </div>
         ) : (
@@ -90,20 +79,14 @@ export default function Magazine() {
                 border: '1px solid rgba(255, 255, 255, 0.2)',
                 background: '#000000',
               }}
-            >
-              Your browser does not support the video tag.
-            </video>
+            ><EditableText slot="pages/Magazine:text-8">{"Your browser does not support the video tag."}</EditableText></video>
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap', marginTop: '1rem' }}>
-              <a href={VIDEO_SRC} target="_blank" rel="noreferrer" style={{ color: '#fff', fontSize: '0.875rem' }}>
-                Open video in new tab
-              </a>
+              <a href={VIDEO_SRC} target="_blank" rel="noreferrer" style={{ color: '#fff', fontSize: '0.875rem' }}><EditableText slot="pages/Magazine:text-9">{"Open video in new tab"}</EditableText></a>
             </div>
           </div>
         )}
 
-        <p style={{ marginTop: '2rem', marginBottom: '0', textAlign: 'center', color: 'rgba(255, 255, 255, 0.5)', fontSize: '0.8125rem' }}>
-          Published by Greets Public School · CBSE Affiliated
-        </p>
+        <p style={{ marginTop: '2rem', marginBottom: '0', textAlign: 'center', color: 'rgba(255, 255, 255, 0.5)', fontSize: '0.8125rem' }}><EditableText slot="pages/Magazine:text-10">{"Published by Greets Public School · CBSE Affiliated"}</EditableText></p>
       </div>
     </div>
   );

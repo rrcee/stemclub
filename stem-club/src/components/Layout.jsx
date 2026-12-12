@@ -1,3 +1,4 @@
+import { useContent } from '../editor/Content';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
@@ -10,6 +11,7 @@ import SplashScreen from './SplashScreen';
 import MiniGameModal from './MiniGameModal';
 
 export default function Layout() {
+  const { editor } = useContent();
   const location = useLocation();
   const pageRef = useRef(null);
   const [isGameOpen, setIsGameOpen] = useState(false);
@@ -61,7 +63,7 @@ export default function Layout() {
 
   return (
     <>
-      <SplashScreen />
+      {!editor && <SplashScreen />}
       <ScrollProgress />
       <a href="#main-content" className="skip-link">
         Skip to main content
@@ -73,7 +75,7 @@ export default function Layout() {
         </div>
       </main>
       <FloatingContact />
-      <CookieBanner />
+      {!editor && <CookieBanner />}
       <Footer />
       <MiniGameModal isOpen={isGameOpen} onClose={() => setIsGameOpen(false)} />
     </>

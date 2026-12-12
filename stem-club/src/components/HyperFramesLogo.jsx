@@ -1,3 +1,4 @@
+import { EditableText, EditableImage } from '../editor/Content';
 import React, { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { Sparkles, Layers, ShieldCheck } from 'lucide-react';
@@ -97,7 +98,7 @@ export default function HyperFramesLogo({ autoPlay = true, interval = 3500, clas
             overflow: 'hidden'
           }}
         >
-          <img
+          <EditableImage slot="brand:school-logo"
             src="/assets/school-logo.png"
             alt="Greets Public School Logo"
             style={{
@@ -129,7 +130,7 @@ export default function HyperFramesLogo({ autoPlay = true, interval = 3500, clas
             overflow: 'hidden'
           }}
         >
-          <img
+          <EditableImage slot="brand:club-logo"
             src="/assets/stem-club-logo.png"
             alt="GPS STEM Club Mascot"
             style={{
@@ -145,10 +146,10 @@ export default function HyperFramesLogo({ autoPlay = true, interval = 3500, clas
       {/* Frame Insignia Label Text */}
       <div style={{ textAlign: 'center', marginTop: '12px', minHeight: '44px' }}>
         <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '1.05rem', color: '#ffffff', letterSpacing: '0.04em' }}>
-          {activeFrame === 1 ? 'GREETS PUBLIC SCHOOL' : 'GPS STEM CLUB'}
+          {activeFrame === 1 ? <EditableText slot="brand:school-name">GREETS PUBLIC SCHOOL</EditableText> : <EditableText slot="brand:club-label">GPS STEM CLUB</EditableText>}
         </div>
         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.88)', letterSpacing: '0.05em' }}>
-          {activeFrame === 1 ? 'Bethel Foundation • CBSE Affiliated' : 'Official Innovation Community Mascot'}
+          {activeFrame === 1 ? <EditableText slot="brand:school-caption">Bethel Foundation • CBSE Affiliated</EditableText> : <EditableText slot="brand:club-caption">Official Innovation Community Mascot</EditableText>}
         </div>
       </div>
 

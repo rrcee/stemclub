@@ -1,3 +1,4 @@
+import { EditableText } from '../editor/Content';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquare, Phone, Mail, UserCheck, X } from 'lucide-react';
@@ -41,7 +42,7 @@ export default function FloatingContact() {
             justifyContent: 'space-between',
             alignItems: 'center'
           }}>
-            <span>Teacher Inquiries</span>
+            <span><EditableText slot="components/FloatingContact:text-1">{"Teacher Inquiries"}</EditableText></span>
             <button
               onClick={() => setOpen(false)}
               aria-label="Close contact options"
@@ -69,7 +70,7 @@ export default function FloatingContact() {
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
           >
             <Phone size={15} color="#000000" />
-            <span>Call: 0484-4440000</span>
+            <span><EditableText slot="components/FloatingContact:text-2">{"Call: 0484-4440000"}</EditableText></span>
           </a>
 
           <a
@@ -90,7 +91,7 @@ export default function FloatingContact() {
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
           >
             <Mail size={15} color="#000000" />
-            <span>Email: office@gps.ac.in</span>
+            <span><EditableText slot="components/FloatingContact:text-3">{"Email: office@gps.ac.in"}</EditableText></span>
           </a>
 
           <Link
@@ -115,7 +116,7 @@ export default function FloatingContact() {
             }}
           >
             <UserCheck size={15} />
-            <span>Selection Details</span>
+            <span><EditableText slot="components/FloatingContact:text-4">{"Selection Details"}</EditableText></span>
           </Link>
         </div>
       )}

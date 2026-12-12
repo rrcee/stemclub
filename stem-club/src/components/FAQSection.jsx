@@ -1,3 +1,4 @@
+import { EditableText } from '../editor/Content';
 import React, { useState } from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 
@@ -53,12 +54,9 @@ export default function FAQSection() {
             fontWeight: 700,
             marginBottom: '0.75rem'
           }}>
-            <HelpCircle size={14} color="#ffffff" /> Frequently Asked Questions
-          </div>
-          <h2 id="faq-title" className="section-title">Common Questions</h2>
-          <p className="section-subtitle" style={{ margin: '0 auto', color: '#ffffff' }}>
-            Everything you need to know about membership, laboratory access, projects, and club activities.
-          </p>
+            <HelpCircle size={14} color="#ffffff" /><EditableText slot="components/FAQSection:text-1">{" Frequently Asked Questions"}</EditableText></div>
+          <h2 id="faq-title" className="section-title"><EditableText slot="components/FAQSection:text-2">{"Common Questions"}</EditableText></h2>
+          <p className="section-subtitle" style={{ margin: '0 auto', color: '#ffffff' }}><EditableText slot="components/FAQSection:text-3">{"Everything you need to know about membership, laboratory access, projects, and club activities."}</EditableText></p>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -95,7 +93,7 @@ export default function FAQSection() {
                     gap: '1rem'
                   }}
                 >
-                  <span style={{ color: '#000000' }}>{faq.question}</span>
+                  <span style={{ color: '#000000' }}><EditableText slot={`faq:question-${idx}`}>{faq.question}</EditableText></span>
                   <ChevronDown
                     size={20}
                     style={{
@@ -115,7 +113,7 @@ export default function FAQSection() {
                     borderTop: '1px solid rgba(0, 0, 0, 0.1)',
                     paddingTop: '1rem'
                   }}>
-                    {faq.answer}
+                    <EditableText slot={`faq:answer-${idx}`}>{faq.answer}</EditableText>
                   </div>
                 )}
               </div>

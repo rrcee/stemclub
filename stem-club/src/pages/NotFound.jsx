@@ -1,3 +1,4 @@
+import { EditableText, EditableImage } from '../editor/Content';
 import React, { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, Compass, Cpu, Calendar, ArrowRight, RotateCcw } from 'lucide-react';
@@ -77,9 +78,7 @@ export default function NotFound() {
               display: 'inline-block',
               animation: 'beacon 1.4s infinite'
             }}
-          />
-          Signal Lost • 404
-        </div>
+          /><EditableText slot="pages/NotFound:text-1">{"Signal Lost • 404"}</EditableText></div>
 
         {/* Mascot / Radar Visual Badge */}
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.25rem' }}>
@@ -97,7 +96,7 @@ export default function NotFound() {
               boxShadow: '0 8px 18px rgba(0, 0, 0, 0.1)'
             }}
           >
-            <img
+            <EditableImage slot="brand:club-logo"
               src="/assets/stem-club-logo.png"
               alt="GPS STEM Club Mascot"
               style={{
@@ -120,9 +119,7 @@ export default function NotFound() {
             color: '#000000',
             margin: '0 0 0.5rem'
           }}
-        >
-          404
-        </h1>
+        ><EditableText slot="pages/NotFound:text-2">{"404"}</EditableText></h1>
 
         <h2
           style={{
@@ -132,9 +129,7 @@ export default function NotFound() {
             color: '#000000',
             marginBottom: '1rem'
           }}
-        >
-          Experiment Out of Range
-        </h2>
+        ><EditableText slot="pages/NotFound:text-3">{"Experiment Out of Range"}</EditableText></h2>
 
         <p
           style={{
@@ -144,9 +139,7 @@ export default function NotFound() {
             maxWidth: '520px',
             margin: '0 auto 1.5rem'
           }}
-        >
-          The lab sensors scanned every circuit and frequency, but this page could not be located. It may have been relocated during workshop maintenance or never initialized.
-        </p>
+        ><EditableText slot="pages/NotFound:text-4">{"The lab sensors scanned every circuit and frequency, but this page could not be located. It may have been relocated during workshop maintenance or never initialized."}</EditableText></p>
 
         {/* Mini Retro-Futuristic Terminal Diagnostic */}
         <div
@@ -164,23 +157,21 @@ export default function NotFound() {
             overflowX: 'auto'
           }}
         >
-          <div style={{ color: '#94a3b8', fontSize: '0.7rem', marginBottom: '4px', borderBottom: '1px solid #1e293b', paddingBottom: '4px' }}>
-            &gt; GPS_STEM_TELEMETRY_CONSOLE v2.4
-          </div>
+          <div style={{ color: '#94a3b8', fontSize: '0.7rem', marginBottom: '4px', borderBottom: '1px solid #1e293b', paddingBottom: '4px' }}><EditableText slot="pages/NotFound:text-5">{"> GPS_STEM_TELEMETRY_CONSOLE v2.4"}</EditableText></div>
           <div>
-            <span style={{ color: '#a855f7' }}>&gt; target_route: </span>
+            <span style={{ color: '#a855f7' }}><EditableText slot="pages/NotFound:text-6">{"> target_route: "}</EditableText></span>
             <span style={{ color: '#f8fafc' }}>{location.pathname}</span>
           </div>
           <div>
-            <span style={{ color: '#ef4444' }}>&gt; status: </span>
-            <span>404_PAGE_NOT_FOUND (100% telemetry loss)</span>
+            <span style={{ color: '#ef4444' }}><EditableText slot="pages/NotFound:text-7">{"> status: "}</EditableText></span>
+            <span><EditableText slot="pages/NotFound:text-8">{"404_PAGE_NOT_FOUND (100% telemetry loss)"}</EditableText></span>
           </div>
           <div>
-            <span style={{ color: '#22c55e' }}>&gt; recommended_action: </span>
-            <span style={{ color: '#cbd5e1' }}>Reroute to active laboratory sectors below</span>
+            <span style={{ color: '#22c55e' }}><EditableText slot="pages/NotFound:text-9">{"> recommended_action: "}</EditableText></span>
+            <span style={{ color: '#cbd5e1' }}><EditableText slot="pages/NotFound:text-10">{"Reroute to active laboratory sectors below"}</EditableText></span>
           </div>
           <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed #334155', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-            <span style={{ color: '#fbbf24' }}>&gt; emergency_override:</span>
+            <span style={{ color: '#fbbf24' }}><EditableText slot="pages/NotFound:text-11">{"> emergency_override:"}</EditableText></span>
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('open-stem-game'))}
               style={{
@@ -197,9 +188,7 @@ export default function NotFound() {
               }}
               onMouseEnter={(e) => { e.currentTarget.style.background = '#38bdf8'; e.currentTarget.style.color = '#000000'; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#38bdf8'; }}
-            >
-              [Launch STEM Rover Simulator]
-            </button>
+            ><EditableText slot="pages/NotFound:text-12">{"[Launch STEM Rover Simulator]"}</EditableText></button>
           </div>
         </div>
 
@@ -224,8 +213,7 @@ export default function NotFound() {
               gap: '0.5rem'
             }}
           >
-            <Home size={16} /> Return to Home
-          </Link>
+            <Home size={16} /><EditableText slot="pages/NotFound:text-13">{" Return to Home"}</EditableText></Link>
           <Link
             to="/projects"
             className="btn btn-secondary"
@@ -237,8 +225,7 @@ export default function NotFound() {
               gap: '0.5rem'
             }}
           >
-            <Compass size={16} /> Explore Projects
-          </Link>
+            <Compass size={16} /><EditableText slot="pages/NotFound:text-14">{" Explore Projects"}</EditableText></Link>
         </div>
 
         {/* Quick Nav Shortcut Badges */}
@@ -254,9 +241,7 @@ export default function NotFound() {
               marginBottom: '0.85rem',
               letterSpacing: '0.05em'
             }}
-          >
-            Active Lab Sectors
-          </span>
+          ><EditableText slot="pages/NotFound:text-15">{"Active Lab Sectors"}</EditableText></span>
           <div
             style={{
               display: 'flex',

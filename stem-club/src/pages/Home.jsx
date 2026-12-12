@@ -1,3 +1,4 @@
+import { EditableText, useCollection, RecordEdit } from '../editor/Content';
 import { useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -6,8 +7,6 @@ import {
 } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { stemAreas } from '../data/stemData';
-import { projects } from '../data/projects';
 import { useDocumentTitle } from '../hooks/useScrollReveal';
 import ProjectVisual from '../components/ProjectVisual';
 import FAQSection from '../components/FAQSection';
@@ -256,8 +255,7 @@ function HeroSection() {
         }}
       >
         <div className="floating-stem-badge" style={{ animation: 'floatStem 4s ease-in-out infinite' }}>
-          <Atom size={16} strokeWidth={2.5} /> Robotics & Autonomous Lab
-        </div>
+          <Atom size={16} strokeWidth={2.5} /><EditableText slot="pages/Home:text-1">{" Robotics & Autonomous Lab"}</EditableText></div>
       </div>
 
       <div
@@ -272,8 +270,7 @@ function HeroSection() {
         }}
       >
         <div className="floating-stem-badge" style={{ animation: 'floatStem 5s ease-in-out infinite 0.5s' }}>
-          <Zap size={16} strokeWidth={2.5} /> Embedded Systems & IoT
-        </div>
+          <Zap size={16} strokeWidth={2.5} /><EditableText slot="pages/Home:text-2">{" Embedded Systems & IoT"}</EditableText></div>
       </div>
 
       <div
@@ -311,16 +308,14 @@ function HeroSection() {
             }}
           >
             <div style={{ overflow: 'hidden' }}>
-              <div ref={word1Ref}>IMAGINE.</div>
+              <div ref={word1Ref}><EditableText slot="pages/Home:text-3">{"IMAGINE."}</EditableText></div>
             </div>
             <div style={{ overflow: 'hidden' }}>
-              <div ref={word2Ref}>BUILD.</div>
+              <div ref={word2Ref}><EditableText slot="pages/Home:text-4">{"BUILD."}</EditableText></div>
             </div>
             <div style={{ overflow: 'hidden' }}>
               <div ref={word3Ref}>
-                <span style={{ color: '#000000', background: '#ffffff', padding: '0.1rem 0.65rem', display: 'inline-block', borderRadius: '8px', marginTop: '0.25rem' }}>
-                  INNOVATE.
-                </span>
+                <span style={{ color: '#000000', background: '#ffffff', padding: '0.1rem 0.65rem', display: 'inline-block', borderRadius: '8px', marginTop: '0.25rem' }}><EditableText slot="pages/Home:text-5">{"INNOVATE."}</EditableText></span>
               </div>
             </div>
           </h1>
@@ -331,15 +326,10 @@ function HeroSection() {
             style={{ color: '#ffffff', fontSize: '1.1875rem', lineHeight: 1.7, marginTop: '1.75rem', maxWidth: '640px' }}
           >
             
-          </p>
-            An innovation organization at Greets Public School exploring science, technology, engineering and mathematics through hands-on projects, experimentation and collaboration. Membership is selective and based on faculty teacher nomination.
-          <div ref={buttonsRef} style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '2rem' }}>
-            <Link to="/projects" className="btn btn-primary" style={{ padding: '0.9rem 2rem' }}>
-              Explore Projects <ArrowRight size={16} />
+          </p><EditableText slot="pages/Home:text-6">{"An innovation organization at Greets Public School exploring science, technology, engineering and mathematics through hands-on projects, experimentation and collaboration. Membership is selective and based on faculty teacher nomination."}</EditableText><div ref={buttonsRef} style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '2rem' }}>
+            <Link to="/projects" className="btn btn-primary" style={{ padding: '0.9rem 2rem' }}><EditableText slot="pages/Home:text-7">{"Explore Projects "}</EditableText><ArrowRight size={16} />
             </Link>
-            <Link to="/join" className="btn btn-secondary" style={{ padding: '0.9rem 2rem' }}>
-              Selection Process
-            </Link>
+            <Link to="/join" className="btn btn-secondary" style={{ padding: '0.9rem 2rem' }}><EditableText slot="pages/Home:text-8">{"Selection Process"}</EditableText></Link>
           </div>
         </div>
       </div>
@@ -374,8 +364,8 @@ function MarqueeTicker() {
           textTransform: 'uppercase'
         }}
       >
-        <span style={{ paddingRight: '2rem' }}>⚡ EMBEDDED CIRCUITS • 🤖 ROBOTICS & AUTOMATION • 🧠 MACHINE LEARNING • 🔬 SENSOR PHYSICS • 🛠️ RAPID PROTOTYPING • 🚀 TEACHER-SELECTED COHORTS • </span>
-        <span style={{ paddingRight: '2rem' }}>⚡ EMBEDDED CIRCUITS • 🤖 ROBOTICS & AUTOMATION • 🧠 MACHINE LEARNING • 🔬 SENSOR PHYSICS • 🛠️ RAPID PROTOTYPING • 🚀 TEACHER-SELECTED COHORTS • </span>
+        <span style={{ paddingRight: '2rem' }}><EditableText slot="home:ticker">{"⚡ EMBEDDED CIRCUITS • 🤖 ROBOTICS & AUTOMATION • 🧠 MACHINE LEARNING • 🔬 SENSOR PHYSICS • 🛠️ RAPID PROTOTYPING • 🚀 TEACHER-SELECTED COHORTS • "}</EditableText></span>
+        <span style={{ paddingRight: '2rem' }}><EditableText slot="home:ticker">{"⚡ EMBEDDED CIRCUITS • 🤖 ROBOTICS & AUTOMATION • 🧠 MACHINE LEARNING • 🔬 SENSOR PHYSICS • 🛠️ RAPID PROTOTYPING • 🚀 TEACHER-SELECTED COHORTS • "}</EditableText></span>
       </div>
       <style>{`
         @keyframes marqueeScroll {
@@ -389,6 +379,7 @@ function MarqueeTicker() {
 
 
 function WhatWeDoSection() {
+  const stemAreas = useCollection("stemAreas");
   const sectionRef = useRef(null);
   const titleRef = useRef(null);
   const gridRef = useRef(null);
@@ -445,11 +436,9 @@ function WhatWeDoSection() {
       <div className="grid-pattern" />
       <div className="container" style={{ position: 'relative', zIndex: 2 }}>
         <div ref={titleRef} style={{ marginBottom: '3.5rem' }}>
-          <span className="section-label" style={{ color: '#ffffff' }}>What We Do</span>
-          <h2 className="section-title">Explore. Build. Solve.</h2>
-          <p className="section-subtitle">
-            Our club spans six core areas of STEM, giving students the tools, knowledge and workspace to turn ideas into working technology.
-          </p>
+          <span className="section-label" style={{ color: '#ffffff' }}><EditableText slot="pages/Home:text-11">{"What We Do"}</EditableText></span>
+          <h2 className="section-title"><EditableText slot="pages/Home:text-12">{"Explore. Build. Solve."}</EditableText></h2>
+          <p className="section-subtitle"><EditableText slot="pages/Home:text-13">{"Our club spans six core areas of STEM, giving students the tools, knowledge and workspace to turn ideas into working technology."}</EditableText></p>
         </div>
 
         <div
@@ -489,6 +478,8 @@ function WhatWeDoSection() {
                       fontSize: '0.9375rem', color: '#334155', lineHeight: 1.6
                     }}>
                       {area.description}
+                      {area.image && <img src={area.image} alt={area.title} style={{ width: "100%", borderRadius: "12px", marginTop: "0.75rem", objectFit: "cover", aspectRatio: "16/9" }} loading="lazy" />}
+                      <RecordEdit name="stemAreas" id={area.id} />
                     </p>
                   </div>
                 </div>
@@ -502,6 +493,7 @@ function WhatWeDoSection() {
 }
 
 function FeaturedProjectsSection() {
+  const projects = useCollection("projects");
   const sectionRef = useRef(null);
   const titleRef = useRef(null);
   const gridRef = useRef(null);
@@ -544,11 +536,9 @@ function FeaturedProjectsSection() {
     <section ref={sectionRef} className="section" style={{ background: '#1e7b9b' }}>
       <div className="container">
         <div ref={titleRef} style={{ marginBottom: '3.5rem' }}>
-          <span className="section-label" style={{ color: '#ffffff' }}>Featured Projects</span>
-          <h2 className="section-title">What We Have Built</h2>
-          <p className="section-subtitle">
-            Real projects built by students: from IoT systems and autonomous robots to AI-powered applications and renewable energy models.
-          </p>
+          <span className="section-label" style={{ color: '#ffffff' }}><EditableText slot="pages/Home:text-14">{"Featured Projects"}</EditableText></span>
+          <h2 className="section-title"><EditableText slot="pages/Home:text-15">{"What We Have Built"}</EditableText></h2>
+          <p className="section-subtitle"><EditableText slot="pages/Home:text-16">{"Real projects built by students: from IoT systems and autonomous robots to AI-powered applications and renewable energy models."}</EditableText></p>
         </div>
 
         <div
@@ -569,6 +559,7 @@ function FeaturedProjectsSection() {
             >
               <ProjectVisual
                 projectId={project.id}
+                image={project.image}
                 title={project.title}
                 category={project.category}
                 color="#2596be"
@@ -593,6 +584,7 @@ function FeaturedProjectsSection() {
 
                 <p style={{ fontSize: '0.875rem', color: '#334155', lineHeight: 1.6, marginBottom: '1rem' }}>
                   {project.summary}
+                  <RecordEdit name="projects" id={project.id} />
                 </p>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
@@ -613,8 +605,7 @@ function FeaturedProjectsSection() {
         </div>
 
         <div style={{ textAlign: 'center', marginTop: '3.5rem' }}>
-          <Link to="/projects" className="btn btn-secondary" style={{ padding: '0.85rem 2.25rem' }}>
-            View All Projects <ChevronRight size={16} />
+          <Link to="/projects" className="btn btn-secondary" style={{ padding: '0.85rem 2.25rem' }}><EditableText slot="pages/Home:text-17">{"View All Projects "}</EditableText><ChevronRight size={16} />
           </Link>
         </div>
       </div>
@@ -684,9 +675,7 @@ function CTASection() {
               boxShadow: '0 4px 12px rgba(0,0,0,0.18)'
             }}
           >
-            <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#22c55e', display: 'inline-block' }} />
-            TEACHER-NOMINATED SELECTION PORTAL
-          </div>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#22c55e', display: 'inline-block' }} /><EditableText slot="pages/Home:text-18">{"TEACHER-NOMINATED SELECTION PORTAL"}</EditableText></div>
 
           <h2
             style={{
@@ -698,9 +687,7 @@ function CTASection() {
               marginBottom: '1rem',
               lineHeight: 1.15
             }}
-          >
-            Ready to Build at the Frontiers of STEM?
-          </h2>
+          ><EditableText slot="pages/Home:text-19">{"Ready to Build at the Frontiers of STEM?"}</EditableText></h2>
 
           <p
             style={{
@@ -710,9 +697,7 @@ function CTASection() {
               maxWidth: '680px',
               margin: '0 auto 2.5rem'
             }}
-          >
-            STEM Club cohorts at Greets Public School are handpicked through faculty observation. If you are passionate about robotics, coding, physics experiments, or engineering, register your interest for teacher review.
-          </p>
+          ><EditableText slot="pages/Home:text-20">{"STEM Club cohorts at Greets Public School are handpicked through faculty observation. If you are passionate about robotics, coding, physics experiments, or engineering, register your interest for teacher review."}</EditableText></p>
 
           {/* 3-Step Pathways */}
           <div
@@ -728,53 +713,36 @@ function CTASection() {
             <div style={{ background: '#f8fafc', border: '2px solid #000000', borderRadius: '18px', padding: '1.25rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
                 <UserCheck size={18} color="#000000" />
-                <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '0.9375rem', color: '#000000' }}>
-                  1. Teacher Observation
-                </span>
+                <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '0.9375rem', color: '#000000' }}><EditableText slot="pages/Home:text-21">{"1. Teacher Observation"}</EditableText></span>
               </div>
-              <p style={{ margin: 0, fontSize: '0.8125rem', color: '#475569', lineHeight: 1.5 }}>
-                Science and CS teachers nominate students showing keen inquisitiveness and hands-on dedication.
-              </p>
+              <p style={{ margin: 0, fontSize: '0.8125rem', color: '#475569', lineHeight: 1.5 }}><EditableText slot="pages/Home:text-22">{"Science and CS teachers nominate students showing keen inquisitiveness and hands-on dedication."}</EditableText></p>
             </div>
 
             <div style={{ background: '#f8fafc', border: '2px solid #000000', borderRadius: '18px', padding: '1.25rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
                 <Cpu size={18} color="#000000" />
-                <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '0.9375rem', color: '#000000' }}>
-                  2. Workstation Access
-                </span>
+                <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '0.9375rem', color: '#000000' }}><EditableText slot="pages/Home:text-23">{"2. Workstation Access"}</EditableText></span>
               </div>
-              <p style={{ margin: 0, fontSize: '0.8125rem', color: '#475569', lineHeight: 1.5 }}>
-                Inducted students receive dedicated access to 5 lab bays, 3D printers, sensors, and robotics rigs.
-              </p>
+              <p style={{ margin: 0, fontSize: '0.8125rem', color: '#475569', lineHeight: 1.5 }}><EditableText slot="pages/Home:text-24">{"Inducted students receive dedicated access to 5 lab bays, 3D printers, sensors, and robotics rigs."}</EditableText></p>
             </div>
 
             <div style={{ background: '#f8fafc', border: '2px solid #000000', borderRadius: '18px', padding: '1.25rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
                 <Award size={18} color="#000000" />
-                <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '0.9375rem', color: '#000000' }}>
-                  3. Real Engineering
-                </span>
+                <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '0.9375rem', color: '#000000' }}><EditableText slot="pages/Home:text-25">{"3. Real Engineering"}</EditableText></span>
               </div>
-              <p style={{ margin: 0, fontSize: '0.8125rem', color: '#475569', lineHeight: 1.5 }}>
-                Build functional prototypes and represent Greets in CBSE science expos, hackathons, and state meets.
-              </p>
+              <p style={{ margin: 0, fontSize: '0.8125rem', color: '#475569', lineHeight: 1.5 }}><EditableText slot="pages/Home:text-26">{"Build functional prototypes and represent Greets in CBSE science expos, hackathons, and state meets."}</EditableText></p>
             </div>
           </div>
 
           {/* Action Buttons */}
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
-            <Link to="/join" className="btn btn-primary" style={{ padding: '0.95rem 2.25rem', fontSize: '0.9375rem' }}>
-              Submit Expression of Interest <ArrowRight size={18} />
+            <Link to="/join" className="btn btn-primary" style={{ padding: '0.95rem 2.25rem', fontSize: '0.9375rem' }}><EditableText slot="pages/Home:text-27">{"Submit Expression of Interest "}</EditableText><ArrowRight size={18} />
             </Link>
-            <Link to="/about" className="btn btn-secondary" style={{ padding: '0.95rem 2rem', fontSize: '0.9375rem' }}>
-              Selection Criteria & Values
-            </Link>
+            <Link to="/about" className="btn btn-secondary" style={{ padding: '0.95rem 2rem', fontSize: '0.9375rem' }}><EditableText slot="pages/Home:text-28">{"Selection Criteria & Values"}</EditableText></Link>
           </div>
 
-          <div style={{ marginTop: '1.75rem', fontSize: '0.75rem', color: '#64748b', fontFamily: 'var(--font-mono)' }}>
-            CBSE Affiliated // Bethel Foundation // Greets Public School, Kaloor, Kochi
-          </div>
+          <div style={{ marginTop: '1.75rem', fontSize: '0.75rem', color: '#64748b', fontFamily: 'var(--font-mono)' }}><EditableText slot="pages/Home:text-29">{"CBSE Affiliated // Bethel Foundation // Greets Public School, Kaloor, Kochi"}</EditableText></div>
         </div>
       </div>
     </section>

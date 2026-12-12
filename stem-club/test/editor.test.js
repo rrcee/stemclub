@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdtemp, rm, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import handler from '../api/editor.js';
+import { defaults, emptyContent } from '../src/editor/collections.js';
+import { validateDraft } from '../server/validation.js';
+
+test('collection schema preserves all original content and rejects unsafe image URLs', () => {
+  assert.equal(validateDraft({ ...emptyContent(), collections: defaults }), true);
+  assert.equal(validateDraft({ ...emptyContent(), images: { 'brand:club-logo': 'javascript:alert(1)' } }), false);
+  assert.equal(validateDraft({ ...emptyContent(), collections: { projects: [{ id: 'bad', title: 'invalid' }] } }), false);
+  assert.equal(validateDraft({ ...emptyContent(), collections: { recentEvents: [{ id: 'abc', title:'Test', category:'Workshop', date:'not a date', location:'Lab', description:'', photos:[] }] } }), false);
+});
+
+test('login, upload, publish, public read, concurrency and logout', async () => {
+  process.env.CMS_DATA_DIR = await mkdtemp(join(tmpdir(), 'stem-editor-test-'));
+  process.env.EDITOR_PASSCODE = 'test-only-passcode';
+  process.env.EDITOR_SESSION_SECRET = randomBytes(32).toString('hex');
+  delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_STORE_ID;
+  const server = createServer(handler);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const url = origin + '/api/editor';
+  let cookie = '';
+  const post = (body, auth = true, requestOrigin = origin) => fetch(url, { method: 'POST', headers: { 'Content-Type':'application/json', Origin: requestOrigin, ...(auth && cookie ? {Cookie:cookie} : {}) }, body: JSON.stringify(body) });
+  try {
+    assert.equal((await (await fetch(url + '?session=1')).json()).authenticated, false);
+    assert.equal((await post({ action:'login', passcode:'incorrect' }, false)).status, 401);
+    assert.equal((await post({ action:'login', passcode:process.env.EDITOR_PASSCODE }, false, 'https://other.example')).status, 403);
+    const login = await post({ action:'login', passcode:process.env.EDITOR_PASSCODE }, false);
+    assert.equal(login.status, 200);
+    const setCookie = login.headers.get('set-cookie');
+    assert.match(setCookie, /HttpOnly/);
+    assert.match(setCookie, /SameSite=Strict/);
+    cookie = setCookie.split(';')[0];
+    assert.equal((await (await fetch(url+'?session=1', { headers:{Cookie:cookie} })).json()).authenticated, true);
+    const whatsPublic = await (await fetch(url)).json();
+    assert.deepEqual(whatsPublic, emptyContent());
+    assert.equal((await post({ action:'publish', revision:0, draft:emptyContent() }, false)).status, 401);
+    assert.equal((await post({ action:'upload', image:'data:image/jpeg;base64,YWJj' })).status, 500);
+    // A real JPEG from the existing school banner.
+    const bytes = await readFile(new URL('../public/assets/home-greets-public-school.image.banner-home.Woblo.jpg', import.meta.url));
+    const uploaded = await post({ action:'upload', image:'data:image/jpeg;base64,' + bytes.toString('base64') });
+    assert.equal(uploaded.status, 200);
+    const { url: photo } = await uploaded.json();
+    const draft = { ...emptyContent(), text: { 'events:title':'Test events' }, collections: { recentEvents: [{ id:'test-event', title:'Example event', category:'Workshop', date:'2026-12-12', location:'School Lab', description:'Testing publication', photos:[photo] }] } };
+    assert.equal((await post({ action:'publish', revision:0, draft })).status, 200);
+    const published = await (await fetch(url)).json();
+    assert.equal(published.text['events:title'], 'Test events');
+    assert.equal(published.collections.recentEvents[0].photos[0], photo);
+    assert.equal(published.revision, 1);
+    const image = await fetch(origin+photo);
+    assert.equal(image.status, 200);
+    assert.deepEqual(Buffer.from(await image.arrayBuffer()), bytes);
+    assert.equal((await post({ action:'publish', revision:0, draft })).status, 409);
+    assert.equal((await post({ action:'publish', revision:1, draft }, true, 'https://other.example')).status, 403);
+    const logout=await post({action:'logout'});
+    assert.match(logout.headers.get('set-cookie'), /Max-Age=0/);
+    assert.deepEqual(JSON.parse(await readFile(join(process.env.CMS_DATA_DIR,'content.json'), 'utf8')), published);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    await rm(process.env.CMS_DATA_DIR, { recursive:true,force:true });
+  }
+});

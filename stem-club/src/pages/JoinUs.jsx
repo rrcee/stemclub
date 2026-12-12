@@ -1,3 +1,4 @@
+import { EditableText } from '../editor/Content';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '../hooks/useScrollReveal';
@@ -38,13 +39,9 @@ const JoinUs = () => {
       {/* Header */}
       <header className="page-header" style={{ paddingTop: 'calc(var(--nav-height) + 3rem)', paddingBottom: '3rem', textAlign: 'center' }}>
         <div className="container">
-          <div className="section-label" style={{ justifyContent: 'center' }}>ADMISSIONS & SELECTION</div>
-          <h1 className="section-title" style={{ fontSize: 'clamp(2.25rem, 5vw, 3.5rem)', margin: '1rem 0' }}>
-            STUDENT SELECTION PROCESS
-          </h1>
-          <p className="section-subtitle" style={{ maxWidth: '680px', margin: '0 auto' }}>
-            Membership in the Greets Public School STEM Club is selective. Students are carefully observed and handpicked by faculty teachers based on keen curiosity, problem-solving mindset, and dedication.
-          </p>
+          <div className="section-label" style={{ justifyContent: 'center' }}><EditableText slot="pages/JoinUs:text-1">{"ADMISSIONS & SELECTION"}</EditableText></div>
+          <h1 className="section-title" style={{ fontSize: 'clamp(2.25rem, 5vw, 3.5rem)', margin: '1rem 0' }}><EditableText slot="pages/JoinUs:text-2">{"STUDENT SELECTION PROCESS"}</EditableText></h1>
+          <p className="section-subtitle" style={{ maxWidth: '680px', margin: '0 auto' }}><EditableText slot="pages/JoinUs:text-3">{"Membership in the Greets Public School STEM Club is selective. Students are carefully observed and handpicked by faculty teachers based on keen curiosity, problem-solving mindset, and dedication."}</EditableText></p>
         </div>
       </header>
 
@@ -77,12 +74,8 @@ const JoinUs = () => {
               <ShieldCheck size={24} />
             </div>
             <div>
-              <h3 style={{ fontFamily: 'var(--font-heading)', color: '#000000', fontSize: '1.15rem', fontWeight: 800, margin: '0 0 0.35rem 0' }}>
-                How Students Are Selected: Teacher-Nominated Cohorts
-              </h3>
-              <p style={{ color: '#334155', fontSize: '0.9375rem', lineHeight: 1.6, margin: 0 }}>
-                We do not enroll members through open application forms. Greets Public School teachers continuously observe and handpick students who show a genuine, persistent spark for experimentation, technology, and engineering during science and computing sessions.
-              </p>
+              <h3 style={{ fontFamily: 'var(--font-heading)', color: '#000000', fontSize: '1.15rem', fontWeight: 800, margin: '0 0 0.35rem 0' }}><EditableText slot="pages/JoinUs:text-4">{"How Students Are Selected: Teacher-Nominated Cohorts"}</EditableText></h3>
+              <p style={{ color: '#334155', fontSize: '0.9375rem', lineHeight: 1.6, margin: 0 }}><EditableText slot="pages/JoinUs:text-5">{"We do not enroll members through open application forms. Greets Public School teachers continuously observe and handpick students who show a genuine, persistent spark for experimentation, technology, and engineering during science and computing sessions."}</EditableText></p>
             </div>
           </div>
 
@@ -119,8 +112,8 @@ const JoinUs = () => {
                 }}>
                   {c.icon}
                 </div>
-                <h3 style={{ color: '#000000', fontSize: '1.2rem', fontWeight: 800, margin: 0 }}>{c.title}</h3>
-                <p style={{ color: '#334155', fontSize: '0.9rem', lineHeight: 1.6, margin: 0 }}>{c.desc}</p>
+                <h3 style={{ color: '#000000', fontSize: '1.2rem', fontWeight: 800, margin: 0 }}><EditableText slot={`selection:criteria-title-${i}`}>{c.title}</EditableText></h3>
+                <p style={{ color: '#334155', fontSize: '0.9rem', lineHeight: 1.6, margin: 0 }}><EditableText slot={`selection:criteria-desc-${i}`}>{c.desc}</EditableText></p>
               </div>
             ))}
           </div>
@@ -157,7 +150,7 @@ const JoinUs = () => {
                 }}>
                   {p.icon}
                 </div>
-                <span style={{ color: '#000000', fontWeight: 700, fontSize: '0.9rem' }}>{p.title}</span>
+                <span style={{ color: '#000000', fontWeight: 700, fontSize: '0.9rem' }}><EditableText slot={`selection:privilege-${i}`}>{p.title}</EditableText></span>
               </div>
             ))}
           </div>
@@ -178,12 +171,8 @@ const JoinUs = () => {
               }}>
                 <Sparkles size={28} />
               </div>
-              <h2 style={{ color: '#000000', fontFamily: 'var(--font-heading)', fontSize: '2rem', margin: '0 0 1rem', fontWeight: 900 }}>
-                How to Join a STEM Cohort
-              </h2>
-              <p style={{ color: '#334155', fontSize: '1rem', lineHeight: 1.7, maxWidth: '640px', margin: '0 auto 1.75rem' }}>
-                There is no sign-up or registration form required. Students are nominated directly by their Science, Mathematics, and Computer Science teachers based on active classroom participation, inquisitive questions, and enthusiasm for hands-on problem solving.
-              </p>
+              <h2 style={{ color: '#000000', fontFamily: 'var(--font-heading)', fontSize: '2rem', margin: '0 0 1rem', fontWeight: 900 }}><EditableText slot="pages/JoinUs:text-6">{"How to Join a STEM Cohort"}</EditableText></h2>
+              <p style={{ color: '#334155', fontSize: '1rem', lineHeight: 1.7, maxWidth: '640px', margin: '0 auto 1.75rem' }}><EditableText slot="pages/JoinUs:text-7">{"There is no sign-up or registration form required. Students are nominated directly by their Science, Mathematics, and Computer Science teachers based on active classroom participation, inquisitive questions, and enthusiasm for hands-on problem solving."}</EditableText></p>
               <div style={{
                 backgroundColor: '#f8fafc',
                 border: '2px solid #000000',
@@ -192,22 +181,18 @@ const JoinUs = () => {
                 textAlign: 'left',
                 marginBottom: '2rem'
               }}>
-                <h4 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, color: '#000000', marginBottom: '0.75rem', fontSize: '1.05rem' }}>
-                  Tips for Aspiring Members:
-                </h4>
+                <h4 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, color: '#000000', marginBottom: '0.75rem', fontSize: '1.05rem' }}><EditableText slot="pages/JoinUs:text-8">{"Tips for Aspiring Members:"}</EditableText></h4>
                 <ul style={{ color: '#334155', fontSize: '0.9375rem', lineHeight: 1.7, paddingLeft: '1.25rem', margin: 0 }}>
-                  <li>Engage passionately during physics, chemistry, biology, and math lab periods.</li>
-                  <li>Work on small independent coding or electronics experiments at home or school.</li>
-                  <li>Talk to your science and CS faculty about concepts or prototypes you want to build.</li>
-                  <li>Participate in school science expos and exhibitions to showcase your curiosity.</li>
+                  <li><EditableText slot="pages/JoinUs:text-9">{"Engage passionately during physics, chemistry, biology, and math lab periods."}</EditableText></li>
+                  <li><EditableText slot="pages/JoinUs:text-10">{"Work on small independent coding or electronics experiments at home or school."}</EditableText></li>
+                  <li><EditableText slot="pages/JoinUs:text-11">{"Talk to your science and CS faculty about concepts or prototypes you want to build."}</EditableText></li>
+                  <li><EditableText slot="pages/JoinUs:text-12">{"Participate in school science expos and exhibitions to showcase your curiosity."}</EditableText></li>
                 </ul>
               </div>
               <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-                <Link to="/projects" className="btn btn-primary" style={{ padding: '0.85rem 2rem', fontSize: '0.875rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-                  Explore Student Projects <ArrowRight size={16} />
+                <Link to="/projects" className="btn btn-primary" style={{ padding: '0.85rem 2rem', fontSize: '0.875rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}><EditableText slot="pages/JoinUs:text-13">{"Explore Student Projects "}</EditableText><ArrowRight size={16} />
                 </Link>
-                <Link to="/stem-lab" className="btn btn-secondary" style={{ padding: '0.85rem 2rem', fontSize: '0.875rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-                  Tour Laboratory Facilities <Compass size={16} />
+                <Link to="/stem-lab" className="btn btn-secondary" style={{ padding: '0.85rem 2rem', fontSize: '0.875rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}><EditableText slot="pages/JoinUs:text-14">{"Tour Laboratory Facilities "}</EditableText><Compass size={16} />
                 </Link>
               </div>
             </div>

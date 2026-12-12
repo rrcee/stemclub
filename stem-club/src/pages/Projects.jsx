@@ -1,8 +1,8 @@
+import { EditableText, useCollection, RecordEdit } from '../editor/Content';
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { projects, getProjectCategories } from '../data/projects';
 import { useDocumentTitle } from '../hooks/useScrollReveal';
 import ProjectVisual from '../components/ProjectVisual';
 import { Filter, ArrowRight } from 'lucide-react';
@@ -12,10 +12,11 @@ if (typeof window !== 'undefined') {
 }
 
 export default function Projects() {
+  const projects = useCollection("projects");
   useDocumentTitle('Projects', 'Explore student-engineered hardware and software projects at Greets Public School STEM Club.');
   
   const [activeCategory, setActiveCategory] = useState('All');
-  const categories = ['All', ...getProjectCategories()];
+  const categories = ['All', ...new Set(projects.map(p => p.category))];
   const containerRef = useRef(null);
   const gridRef = useRef(null);
 
@@ -49,13 +50,9 @@ export default function Projects() {
     <div ref={containerRef} style={{ paddingTop: 'calc(var(--nav-height) + 2rem)', minHeight: '100dvh', backgroundColor: '#2596be' }}>
       <header className="page-header" style={{ textAlign: 'center', padding: '3rem 1rem 4rem' }}>
         <div className="container">
-          <span className="section-label" style={{ color: '#ffffff' }}>Innovation Portfolio</span>
-          <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', color: '#ffffff', marginBottom: '1rem' }}>
-            Featured Projects
-          </h1>
-          <p className="section-subtitle" style={{ maxWidth: '650px', margin: '0 auto', color: '#ffffff' }}>
-            Working systems and prototypes designed, programmed, and built by STEM Club students at Greets Public School.
-          </p>
+          <span className="section-label" style={{ color: '#ffffff' }}><EditableText slot="pages/Projects:text-1">{"Innovation Portfolio"}</EditableText></span>
+          <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', color: '#ffffff', marginBottom: '1rem' }}><EditableText slot="pages/Projects:text-2">{"Featured Projects"}</EditableText></h1>
+          <p className="section-subtitle" style={{ maxWidth: '650px', margin: '0 auto', color: '#ffffff' }}><EditableText slot="pages/Projects:text-3">{"Working systems and prototypes designed, programmed, and built by STEM Club students at Greets Public School."}</EditableText></p>
         </div>
       </header>
 
@@ -64,7 +61,7 @@ export default function Projects() {
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: '0.625rem', marginBottom: '3.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginRight: '0.75rem', color: '#ffffff', fontSize: '0.875rem' }}>
             <Filter size={16} color="#ffffff" />
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 700 }}>Filter:</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 700 }}><EditableText slot="pages/Projects:text-4">{"Filter:"}</EditableText></span>
           </div>
           {categories.map(cat => {
             const isActive = activeCategory === cat;
@@ -114,6 +111,7 @@ export default function Projects() {
               <div style={{ position: 'relative' }}>
                 <ProjectVisual
                   projectId={project.id}
+                  image={project.image}
                   title={project.title}
                   category={project.category}
                   color="#2596be"
@@ -153,6 +151,7 @@ export default function Projects() {
                   flexGrow: 1
                 }}>
                   {project.summary || project.description}
+                  <RecordEdit name="projects" id={project.id} />
                 </p>
 
                 {/* Tech chips */}
@@ -187,8 +186,7 @@ export default function Projects() {
                     fontSize: '0.8125rem',
                     borderRadius: '999px'
                   }}
-                >
-                  View Full Project <ArrowRight size={15} />
+                ><EditableText slot="pages/Projects:text-5">{"View Full Project "}</EditableText><ArrowRight size={15} />
                 </Link>
               </div>
             </div>
@@ -197,8 +195,8 @@ export default function Projects() {
         
         {filteredProjects.length === 0 && (
           <div className="empty-state" style={{ padding: '4rem 2rem' }}>
-            <h3 style={{ color: '#ffffff' }}>No projects found</h3>
-            <p style={{ color: '#ffffff' }}>There are currently no projects listed under the selected category.</p>
+            <h3 style={{ color: '#ffffff' }}><EditableText slot="pages/Projects:text-6">{"No projects found"}</EditableText></h3>
+            <p style={{ color: '#ffffff' }}><EditableText slot="pages/Projects:text-7">{"There are currently no projects listed under the selected category."}</EditableText></p>
           </div>
         )}
       </section>
