@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
 import { readContent, publishContent, uploadImage, getLocalPhoto, storageReady, Conflict } from '../server/storage.js';
 import { validateDraft } from '../server/validation.js';
+import proxyEditor from '../server/editor-proxy.js';
 
 const cookie = 'stem_editor';
 const attempts = new Map();
@@ -47,6 +48,11 @@ async function bodyOf(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 export default async function handler(req, res) {
+  // Unconfigured public Vercel deployments delegate to the separately hosted API.
+  // Local development and self-hosted servers remain isolated.
+  if ((process.env.VERCEL === '1' || process.env.VERCEL_ENV) &&
+      process.env.VERCEL_PROJECT_ID !== 'prj_j7UwGhE9ueZaNaPZp2YOUfZwds0F' &&
+      !storageReady() && !process.env.EDITOR_PASSCODE) return proxyEditor(req, res);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   try {

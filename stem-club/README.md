@@ -81,3 +81,13 @@ schema. Use the live editor's `/editors` route to verify visual editing.
 The existing PDF magazine and video, animation artwork, routing, and actual
 website design remain managed in source; visible editor content is editable
 without changing these implementation files.
+
+### Current production topology
+
+The original website stays in the existing Vercel project. Its same-origin
+`/api/editor` function proxies to the separate `stem-club-editor-api` Vercel
+project when no local editor secrets or storage are configured. That backend
+holds the passcode, session secret, and persistent public image/content Blob
+store. Browser sessions remain scoped to the original website; the original
+website never receives the storage credentials. Local development and
+self-hosted installations continue using their own configured storage.
